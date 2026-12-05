@@ -798,8 +798,8 @@ Faz sentido conversarmos 15 minutos esta semana para apresentar o diagnóstico?`
 	return (
 		<AppShell noTopbar noPadding fullWidth>
 			{/* Topbar customizada da Ficha 360 idêntica ao Penpot */}
-			<div className="border-b border-slate-800/80 bg-[#0b0f19] sticky top-0 z-30 px-6 py-3">
-				<div className="flex items-center justify-between gap-4">
+			<div className="border-b border-slate-800/80 bg-[#0b0f19] sticky top-14 lg:top-0 z-20 px-4 sm:px-6 py-3">
+				<div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
 					<div>
 						{/* Breadcrumb Penpot */}
 						<div className="text-[11px] font-mono text-slate-400 mb-0.5">

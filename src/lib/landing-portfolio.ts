@@ -43,6 +43,98 @@ export interface ExpertiseItem {
 	color: "bg-indigo-500" | "bg-emerald-500" | "bg-pink-500";
 }
 
+export interface LandingSectionItem {
+	id: string;
+	step: string;
+	label: string;
+	shortLabel: string;
+	showInDesktopNav: boolean;
+}
+
+export interface SectionObservationEntry {
+	id: string;
+	isIntersecting: boolean;
+	top: number;
+}
+
+export const LANDING_PAGE_SEQUENCE: readonly LandingSectionItem[] = [
+	{
+		id: "topo",
+		step: "01",
+		label: "Início",
+		shortLabel: "Início",
+		showInDesktopNav: true,
+	},
+	{
+		id: "sobre",
+		step: "02",
+		label: "Sobre & Stack",
+		shortLabel: "Sobre",
+		showInDesktopNav: true,
+	},
+	{
+		id: "pequenos-projetos",
+		step: "03",
+		label: "Pequenos Projetos",
+		shortLabel: "Projetos",
+		showInDesktopNav: true,
+	},
+	{
+		id: "portfolio",
+		step: "04",
+		label: "Portfólio",
+		shortLabel: "Portfólio",
+		showInDesktopNav: true,
+	},
+	{
+		id: "solucoes",
+		step: "05",
+		label: "Sistemas & MVPs",
+		shortLabel: "Sistemas",
+		showInDesktopNav: true,
+	},
+	{
+		id: "processo",
+		step: "06",
+		label: "Processo",
+		shortLabel: "Processo",
+		showInDesktopNav: true,
+	},
+	{
+		id: "depoimentos",
+		step: "07",
+		label: "Provas & Garantias",
+		shortLabel: "Provas",
+		showInDesktopNav: false,
+	},
+	{
+		id: "faq",
+		step: "08",
+		label: "Perguntas Frequentes",
+		shortLabel: "FAQ",
+		showInDesktopNav: false,
+	},
+	{
+		id: "contato",
+		step: "09",
+		label: "Contato",
+		shortLabel: "Contato",
+		showInDesktopNav: true,
+	},
+];
+
+export const BASE_QUOTE_PROJECT_OPTIONS: readonly string[] = [
+	"Pequeno Projeto: Cardápio / Agendamento / Site / Catálogo",
+	"Cardápio Digital + Pedido no WhatsApp",
+	"Sistema de Agendamento Online",
+	"Landing Page / Site Institucional",
+	"Catálogo / Vitrine Online",
+	"Bot de Atendimento & Automação WhatsApp",
+	"Sistema de Gestão / ERP Sob Medida",
+	"MVP para Startup / Produto SaaS",
+	"Consultoria & Arquitetura de Software",
+];
+
 export const KING_DEV_WHATSAPP_NUMBER = "5516996029107";
 
 export const EXPERTISE_ITEMS: ExpertiseItem[] = [
@@ -288,4 +380,63 @@ export function buildProjectWhatsappUrl(
 	}
 
 	return `https://wa.me/${KING_DEV_WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
+
+/**
+ * Garante que o <select> de orçamento sempre exiba o assunto selecionado
+ * (inclusive opções dinâmicas de "Projeto similar" ou "Descrever Minha Ideia")
+ * sem duplicar itens já existentes na lista canônica.
+ */
+export function buildQuoteSelectOptions(selectedValue: string): string[] {
+	const trimmed = selectedValue.trim();
+	if (!trimmed || BASE_QUOTE_PROJECT_OPTIONS.includes(trimmed)) {
+		return [...BASE_QUOTE_PROJECT_OPTIONS];
+	}
+	return [trimmed, ...BASE_QUOTE_PROJECT_OPTIONS];
+}
+
+/**
+ * Calcula o próximo índice de forma circular e segura para carrosséis/depoimentos.
+ */
+export function getCycledIndex(
+	current: number,
+	delta: number,
+	total: number,
+): number {
+	if (total <= 0) {
+		return 0;
+	}
+	return (((current + delta) % total) + total) % total;
+}
+
+/**
+ * Resolve qual seção da sequência 01..09 está ativa no viewport atual,
+ * priorizando a interseção mais próxima do topo e usando fallback por posição.
+ */
+export function resolveActiveSectionId(
+	sectionIds: readonly string[],
+	entries: readonly SectionObservationEntry[],
+): string | null {
+	if (sectionIds.length === 0) {
+		return null;
+	}
+
+	const validSet = new Set(sectionIds);
+	const intersecting = entries
+		.filter((entry) => validSet.has(entry.id) && entry.isIntersecting)
+		.sort((a, b) => Math.abs(a.top) - Math.abs(b.top));
+
+	if (intersecting.length > 0) {
+		return intersecting[0].id;
+	}
+
+	const passedByTop = entries
+		.filter((entry) => validSet.has(entry.id) && entry.top <= 140)
+		.sort((a, b) => b.top - a.top);
+
+	if (passedByTop.length > 0) {
+		return passedByTop[0].id;
+	}
+
+	return sectionIds[0] ?? null;
 }

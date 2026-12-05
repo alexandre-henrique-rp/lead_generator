@@ -1,38 +1,186 @@
 @import "tailwindcss";
 
-* {
-  box-sizing: border-box;
+:root {
+  --landing-touch-target: 40px;
 }
 
-html,
-body,
-#app {
-  min-height: 100%;
-  scroll-behavior: smooth;
-  color-scheme: dark;
-  scrollbar-color: #4f46e5 #020617;
-  scrollbar-width: thin;
+@media (pointer: coarse) {
+  :root {
+    --landing-touch-target: 44px;
+  }
 }
 
-body {
-  margin: 0;
-  background-color: #000000;
-  color: #e2e8f0;
-  caret-color: #818cf8;
+@layer base {
+  html {
+    min-height: 100%;
+    scroll-behavior: smooth;
+    color-scheme: dark;
+    scrollbar-color: #4f46e5 #020617;
+    scrollbar-width: thin;
+    scroll-padding-top: calc(7.5rem + env(safe-area-inset-top, 0px));
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-top: calc(5.75rem + env(safe-area-inset-top, 0px));
+    }
+  }
+
+  body,
+  #app {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: #000000;
+    color: #e2e8f0;
+    caret-color: #818cf8;
+    overflow-wrap: break-word;
+  }
+
+  img,
+  video {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  :where(h1, h2, h3) {
+    text-wrap: balance;
+  }
+
+  :where(p, li) {
+    text-wrap: pretty;
+  }
+
+  :where(a) {
+    text-underline-offset: 4px;
+  }
+
+  :where(a, code) {
+    overflow-wrap: anywhere;
+  }
+
+  ::selection {
+    background-color: rgba(79, 70, 229, 0.35);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 2px;
+  }
 }
 
-::selection {
-  background-color: rgba(79, 70, 229, 0.35);
-  color: #ffffff;
-}
+@layer components {
+  .landing-shell {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-block-size: 100dvh;
+    overflow-x: clip;
+  }
 
-a {
-  text-underline-offset: 4px;
-}
+  .landing-bg-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: clip;
+  }
 
-:focus-visible {
-  outline: 2px solid #6366f1;
-  outline-offset: 2px;
+  .landing-bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(79, 70, 229, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(79, 70, 229, 0.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, #000 70%, transparent 100%);
+  }
+
+  .landing-section-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.75rem, 3.5vw, 3rem);
+  }
+
+  .landing-section-card {
+    container-type: inline-size;
+    min-inline-size: 0;
+  }
+
+  .landing-bento-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.25rem, 2.5vw, 1.5rem);
+  }
+
+  @media (min-width: 1024px) {
+    .landing-bento-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+  }
+
+  .landing-auto-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.5rem), 1fr));
+    gap: clamp(1rem, 2.5vw, 1.5rem);
+  }
+
+  .landing-flex-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    min-inline-size: 0;
+  }
+
+  .landing-scroll-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .landing-scroll-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .landing-scroll-strip > * {
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+
+  .landing-hero-title {
+    font-size: clamp(2rem, 1.35rem + 3vw, 3.75rem);
+    line-height: 1.08;
+  }
+
+  .landing-touch-target {
+    min-block-size: var(--landing-touch-target);
+    min-inline-size: var(--landing-touch-target);
+  }
+
+  .landing-fab-safe {
+    bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+    right: max(1rem, env(safe-area-inset-right, 0px));
+  }
+
+  .landing-footer-safe {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  @media (min-width: 640px) {
+    .landing-footer-safe {
+      padding-bottom: max(2.5rem, env(safe-area-inset-bottom, 0px));
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

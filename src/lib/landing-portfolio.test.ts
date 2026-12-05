@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+	BASE_QUOTE_PROJECT_OPTIONS,
 	buildProjectWhatsappUrl,
+	buildQuoteSelectOptions,
 	EXPERTISE_ITEMS,
 	filterPortfolioCases,
+	getCycledIndex,
 	KING_DEV_WHATSAPP_NUMBER,
+	LANDING_PAGE_SEQUENCE,
 	PORTFOLIO_CASES,
+	resolveActiveSectionId,
 	SMALL_PROJECT_OFFERS,
 } from "./landing-portfolio";
 
@@ -70,5 +75,82 @@ describe("landing-portfolio", () => {
 			expect(offer.description).not.toMatch(/R\$\s*\d/);
 			expect(offer.description).not.toMatch(/\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}/);
 		}
+	});
+
+	it("define sequência completa de página 01..09 com IDs únicos e rótulos curtos para mobile", () => {
+		expect(LANDING_PAGE_SEQUENCE).toHaveLength(9);
+		const ids = LANDING_PAGE_SEQUENCE.map((item) => item.id);
+		expect(new Set(ids).size).toBe(9);
+		expect(LANDING_PAGE_SEQUENCE.map((item) => item.step)).toEqual([
+			"01",
+			"02",
+			"03",
+			"04",
+			"05",
+			"06",
+			"07",
+			"08",
+			"09",
+		]);
+		expect(ids[0]).toBe("topo");
+		expect(ids[ids.length - 1]).toBe("contato");
+		for (const item of LANDING_PAGE_SEQUENCE) {
+			expect(item.shortLabel.trim().length).toBeGreaterThan(0);
+			expect(item.label.trim().length).toBeGreaterThan(0);
+		}
+	});
+
+	it("mantém opções canônicas no select e inclui assunto customizado sem duplicar", () => {
+		const defaultOptions = buildQuoteSelectOptions(
+			BASE_QUOTE_PROJECT_OPTIONS[0] ?? "",
+		);
+		expect(defaultOptions).toEqual([...BASE_QUOTE_PROJECT_OPTIONS]);
+
+		for (const offer of SMALL_PROJECT_OFFERS) {
+			expect(defaultOptions).toContain(offer.whatsappSubject);
+		}
+
+		const customSubject = "Projeto similar a: Agente IA de Vendas & Triagem";
+		const withCustom = buildQuoteSelectOptions(customSubject);
+		expect(withCustom[0]).toBe(customSubject);
+		expect(withCustom).toHaveLength(BASE_QUOTE_PROJECT_OPTIONS.length + 1);
+
+		const existingSubject = "Cardápio Digital + Pedido no WhatsApp";
+		expect(buildQuoteSelectOptions(existingSubject)).toEqual([
+			...BASE_QUOTE_PROJECT_OPTIONS,
+		]);
+		expect(buildQuoteSelectOptions("   ")).toEqual([
+			...BASE_QUOTE_PROJECT_OPTIONS,
+		]);
+	});
+
+	it("calcula índice circular seguro para carrossel de depoimentos", () => {
+		expect(getCycledIndex(0, -1, 3)).toBe(2);
+		expect(getCycledIndex(2, 1, 3)).toBe(0);
+		expect(getCycledIndex(1, 1, 3)).toBe(2);
+		expect(getCycledIndex(0, 1, 0)).toBe(0);
+	});
+
+	it("resolve a seção ativa por interseção e fallback de posição", () => {
+		const sectionIds = LANDING_PAGE_SEQUENCE.map((item) => item.id);
+
+		expect(
+			resolveActiveSectionId(sectionIds, [
+				{ id: "topo", isIntersecting: false, top: -600 },
+				{ id: "sobre", isIntersecting: true, top: 80 },
+				{ id: "pequenos-projetos", isIntersecting: true, top: 420 },
+			]),
+		).toBe("sobre");
+
+		expect(
+			resolveActiveSectionId(sectionIds, [
+				{ id: "topo", isIntersecting: false, top: -900 },
+				{ id: "sobre", isIntersecting: false, top: -200 },
+				{ id: "pequenos-projetos", isIntersecting: false, top: 110 },
+				{ id: "portfolio", isIntersecting: false, top: 700 },
+			]),
+		).toBe("pequenos-projetos");
+
+		expect(resolveActiveSectionId([], [])).toBeNull();
 	});
 });
